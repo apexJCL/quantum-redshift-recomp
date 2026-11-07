@@ -1,0 +1,10 @@
+Install and update (Windows)
+----------------------------
+Keep this folder together: the setup program copies game_files\ from the
+folder it runs in. Run QuantumRedshift-@VERSION@-setup.exe. It installs for
+your user only to %LOCALAPPDATA%\Programs\QuantumRedshift. Your saves and
+settings stay in %LOCALAPPDATA%\QuantumRedshift.
+
+Controls
+--------
+A controller works as player 1. Right trigger accelerates.

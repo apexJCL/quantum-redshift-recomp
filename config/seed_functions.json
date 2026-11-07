@@ -1,0 +1,7 @@
+[
+  {
+    "start": "0x000FFFA0",
+    "source": "ICALL failure at race start (runs/qrs-boot/race3): CRT x87 exit fstp;fstp;fldz;ret, jump-table only",
+    "observed": true
+  }
+]

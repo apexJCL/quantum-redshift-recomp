@@ -1,0 +1,3 @@
+#!/bin/sh
+# qrs: the project CLI (qrs.py). Python 3.9 or newer.
+exec python3 "$(dirname "$0")/qrs.py" "$@"
