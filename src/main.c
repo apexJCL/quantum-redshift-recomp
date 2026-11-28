@@ -971,10 +971,22 @@ static BOOL load_xbe(const char *path, void **out_data, size_t *out_size)
  *
  * A game's own keys (enhance_cfg_bind_env, enhance_cfg_choice, ...) are read
  * between the two calls, so a file that sets one is not told the key is
- * unknown. */
+ * unknown.
+ *
+ * The native Linux build on a Steam Deck defaults present.vsync to on
+ *: the game presents with interval 0, so dxvk-native's
+ * IMMEDIATE or MAILBOX present lets the title and attract screens flip
+ * about twice as often as under Proton, while FIFO holds them at
+ * the panel's rate and leaves the game's timing alone. Linux only: Proton
+ * runs the Windows exe, which stays stock, and every other host does too.
+ * The environment, the config files and the menu still win over it. */
 static void host_enhance_init(void)
 {
 #ifdef RECOMP_ENV_HAVE_ENHANCE_KEYS
+#if defined(__linux__)
+    if (xbox_host_is_deck())
+        enhance_cfg_set_code_default("present.vsync", "on");
+#endif
     xbox_enhance_init(".", NULL);
     enhance_cfg_report_unused();
     fflush(stderr);

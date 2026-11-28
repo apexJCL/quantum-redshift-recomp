@@ -10,7 +10,7 @@ developers' side is in [developers.md](developers.md).
 | Item | Why |
 |---|---|
 | Your own, legally obtained copy of Quantum Redshift: a disc image (`.iso`) or the extracted folder with `default.xbe` | The game's code and assets come from it. This project does not provide or link to them, and refuses other titles. |
-| A build machine: a Mac (Apple silicon), a Linux PC or a Windows PC, with about 15 GB free | The bundle is built from your dump on your machine. Every host builds the Windows and SteamOS bundles. |
+| A build machine: a Mac (Apple silicon), a Linux PC or a Windows PC, with about 15 GB free | The bundle is built from your dump on your machine. Every host builds the Windows and SteamOS bundles; a Mac or a Linux PC also builds the native Linux bundle, which needs Docker for its first build (the Steam Runtime sysroot). |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/), git and Python 3.9 or newer | `./qrs` fetches everything else (CMake, Ninja, the compiler, the toolkit), each download checked against a pinned sha256. |
 | A controller, or the keyboard | A pad is player 1. |
 
@@ -19,6 +19,7 @@ developers' side is in [developers.md](developers.md).
 | You play on | Bundle | Graphics | Audio | Status |
 |---|---|---|---|---|
 | Steam Deck, Linux (Proton) | `steamos` (the Windows build, run under Proton through `umu-run`) | Direct3D 11 (DXVK) | XAudio2 (FAudio) | Not checked yet. |
+| Steam Deck, or an x86-64 Linux with glibc 2.31+ and Vulkan (testing) | `linux` (the native build, no Proton) | Direct3D 11 over Vulkan (DXVK-native) | SDL3 | Testing; boots to the title and the attract movie, but presents about twice as often as the Proton build (being checked); not in the wizard yet. Shader presets work as on Windows, except that in Steam's Game Mode they draw at the game's 640x480 and gamescope scales the result, so CRT presets show moiré there; `RECOMP_PRESENT_SURFACE=window` in `config/launch.env` draws them at the window's size instead. The keyboard is off by default, as on Windows; `RECOMP_KEYBOARD=1` in `config/launch.env` turns it on. |
 | Mac (Apple silicon) | none yet: build from source (`build/qrs_recomp`) | Metal | SDL3 (CoreAudio) | Races at 60 frames a second, built from source; no Mac app yet. |
 | Windows 10 or 11 | `windows` (a setup program) | Direct3D 11 | XAudio2 | Reaches a race. |
 
@@ -47,7 +48,7 @@ The first run takes a while; later runs only rebuild what changed. The
 bundle lands in `dist/`.
 
 ```sh
-./qrs package windows|steamos   # the same, for another target
+./qrs package windows|steamos|linux   # the same, for another target
 ./qrs doctor      # what this machine has, what it can package, and what to install first
 ```
 
@@ -57,6 +58,7 @@ Copy the bundle to the machine you play on and install it there:
 |---|---|---|
 | **Steam Deck / Linux** (`dist/QuantumRedshift-<v>-steamos.tar`) | In Desktop Mode: `tar -xf QuantumRedshift-<v>-steamos.tar`, `cd QuantumRedshift-<v>-steamos`, `./install.sh --steam` (Steam open: it adds "QuantumRedshift" as a non-Steam game). A stock Deck has no `umu-run`; the installer offers to download it, or run `./install.sh --fetch-umu`. The first launch downloads the Steam Linux Runtime and GE-Proton, which takes a few minutes. Later versions: `./install.sh`; `./install.sh rollback` goes back one. | `~/Games/QuantumRedshift/{hdd,config,logs}` |
 | **Windows** (`dist/QuantumRedshift-<v>-windows/`) | Keep the folder together and run `QuantumRedshift-<v>-setup.exe`. It installs for your user only, with a Start Menu entry. SmartScreen will warn (unsigned, built on your machine): More info > Run anyway. | `%LOCALAPPDATA%\QuantumRedshift\{hdd,config,logs}` |
+| **Native Linux, testing** (`dist/QuantumRedshift-<v>-linux.tar`) | `tar -xf QuantumRedshift-<v>-linux.tar`, `cd QuantumRedshift-<v>-linux`, `./launch.sh`. It runs where you unpack it, with no Proton; `lib/` holds DXVK, vkd3d-shader (LGPL-2.1; its source is named in `LICENSES/BUNDLED-LIBRARIES.md`), SDL3, libepoxy and OpenSSL 1.1. For Game Mode, add `launch.sh` as a non-Steam game with no compatibility tool forced. Shader presets work as on Windows (`librashader.so` beside the game, its licence and source link in `shaders/`). The keyboard is off by default, as on Windows; `RECOMP_KEYBOARD=1` in `config/launch.env` turns it on. The steamos bundle stays the one to play with until this one is the default. | the unpacked folder's `{hdd,config,logs}`, or `$QRS_ROOT` |
 
 Saves (`hdd/`), settings (`config/`) and logs (`logs/`) live outside the
 program files and survive every update, rollback and uninstall.

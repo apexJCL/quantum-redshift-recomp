@@ -60,4 +60,5 @@ checks (`uv run pytest scripts`, `uv run ruff check .`, `uv run ruff format
 | Document | For |
 |---|---|
 | [playing.md](playing.md) | building by hand, installing, options, troubleshooting |
+| [env.md](env.md) | the toolkit defaults this game changes (environment and config) |
 | [CHANGELOG.md](../CHANGELOG.md) | what changed for players in each release |
