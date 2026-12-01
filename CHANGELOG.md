@@ -8,6 +8,27 @@ Removed). .github/workflows/release-wizard.yml stops when the tag has none.
 
 ## [Unreleased]
 
+## [2026.12.0] - 2026-12-01
+
+**Steadier lens flares and a toolkit update.**
+
+### Fixed
+
+- **Lens flares no longer flash:** a visibility result that arrives late
+  takes the count its flare had a frame or two before, instead of full
+  strength. Most visible on the Steam Deck at render scale 3 and with
+  scene AO on.
+
+### For developers
+
+- **Pins:** xboxrecomp-cli v0.24.0 and toolkit blinx2-v0.17.0, up from
+  v0.23.0 and blinx2-v0.16.0 (2026.11.3).
+- **Toolkit blinx2-v0.17.0:** upstream xboxrecomp v0.18.0 merged (its
+  x86-64 MMIO forms, the `+inf` w rule, heap split and 64 KB VA
+  alignment by default); mod API v11 (`input_watch`, `placement_delta`,
+  `file_watch`); `RECOMP_NT_VA_ALIGN`; Hor+ post passes over the whole
+  wide frame; `RECOMP_TRACE=skip`; `prof_buckets.py --top`.
+
 ## [2026.11.3] - 2026-11-27
 
 **Quantum Redshift boots and races, on Windows, macOS and natively on
