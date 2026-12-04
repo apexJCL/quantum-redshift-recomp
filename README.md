@@ -1,15 +1,29 @@
 # Quantum Redshift
 
 *Quantum Redshift* is an Xbox racing game. This project turns your own
-copy of the Xbox disc into a game that runs on Windows or a Steam Deck,
-and on a Mac from source. No emulator, and no disc in a drive once it is
-built.
+copy of the Xbox disc into a game that runs on Windows, a Mac or a Steam
+Deck. No emulator, and no disc in a drive once it is built.
 
 ![A craft on the grid of Brackenstowe Vale before the race, on a Mac](docs/images/hero.png)
 
+<!-- xbr:readme:download -->
+> [!TIP]
+> **Get the builder:** download the wizard for your computer from the
+> [latest release](https://github.com/apexJCL/quantum-redshift-recomp/releases/latest),
+> point it at your own disc image, and it builds and installs the game for you.
+>
+> | Your computer | Download |
+> |---|---|
+> | Windows 10 or 11 (x86-64) | `qrs-wizard-<version>-windows-x64.zip` |
+> | Mac (Apple silicon) | `qrs-wizard-<version>-macos-arm64.zip` |
+> | Steam Deck or Linux PC | `qrs-wizard-<version>-linux-x64.tar.gz` |
+<!-- /xbr:readme:download -->
+
 > [!NOTE]
-> **No release yet.** There is no build wizard for this game yet: build
-> it by hand ([below](#how-the-builder-works)).
+> **On a Mac** the game runs natively with Metal, built from source
+> ([below](#on-a-mac)); there is no packaged Mac app yet.
+> The Mac wizard builds the Windows and Steam Deck bundles for another
+> computer.
 
 **No game is included.** You need your own copy of Quantum Redshift; everything the
 builder makes from it stays on your machines.
@@ -34,16 +48,61 @@ builder makes from it stays on your machines.
 
 ## How the builder works
 
-There is no build wizard for this game yet. By hand, one command checks
-your disc, fetches the build tools (each download checked against a known
-checksum), turns the game into a native program and wraps it in a bundle
-for this computer:
+<!-- xbr:readme:wizard -->
+- Checks your computer and fetches the build tools it needs, each download
+  checked against a known checksum. It sends nothing of yours.
+- Checks your disc image or game folder, and says before building when it
+  is another release or a modded copy.
+- Builds an installer for this computer, or for another one: a Windows
+  setup program or a Steam Deck bundle that adds the game to Steam.
+- Lets you pick the basic options before building:
+  - Render scale
+  - Start fullscreen
+- Makes small updates for a device that already has a build, and reuses
+  most of the work when you build again.
+<!-- /xbr:readme:wizard -->
+
+On a Mac the wizard builds the Windows and Steam Deck bundles; the Mac
+game itself is built from source ([below](#on-a-mac)). The native Linux
+build is not in the wizard yet: make it by hand with
+`./qrs package linux`.
+
+### By hand
+
+The wizard runs the same commands you can run yourself. In a clone of
+this repository, one command checks your disc, fetches the build tools
+(each download checked against a known checksum), turns the game into a
+native program and wraps it in a bundle for this computer:
 
 ```sh
 ./qrs /path/to/your/disc.iso
 ```
 
 Step by step: [docs/playing.md](docs/playing.md#build-the-game).
+
+### On a Mac
+
+On an Apple silicon Mac the game builds from source and runs as a native
+program with Metal. It needs Apple's Command Line Tools (clang, git and
+Python) and four [Homebrew](https://brew.sh) packages the game links or
+finds at build time, once:
+
+```sh
+xcode-select --install
+brew install sdl3 openssl libepoxy pkgconf
+```
+
+Then, in a clone of this repository:
+
+```sh
+./qrs import /path/to/your/disc.iso
+./qrs setup        # the build tools, once
+./qrs all          # lifts the game and builds build/qrs_recomp
+./build/qrs_recomp # run it from this folder
+```
+
+It reads its settings from `config/config.toml` in this folder. There is
+no packaged Mac app (`.dmg`) yet.
 
 ## Status
 
@@ -56,14 +115,14 @@ full game are not checked yet.
 | Windows 10 or 11 | Direct3D 11 | Reaches a race. |
 | Steam Deck, Linux (Proton) | Direct3D 11 (DXVK) | Not checked yet. |
 | Steam Deck, Linux (native, testing) | Direct3D 11 (DXVK-native, Vulkan) | Builds with `qrs package linux`; boots to the title and the attract movie, but presents about twice as often as the Proton build (being checked). Shader presets work as on Windows, except that in Steam's Game Mode they draw at the game's 640x480 and gamescope scales the result, so CRT presets show moiré there; `RECOMP_PRESENT_SURFACE=window` in `config/launch.env` draws them at the window's size instead. The keyboard is off by default, as on Windows; `RECOMP_KEYBOARD=1` in `config/launch.env` turns it on. Not in the wizard yet. |
-| Mac (Apple silicon) | Metal | Races at 60 frames a second, built from source; no Mac app yet. |
+| Mac (Apple silicon) | Metal | Races at 60 frames a second; built from source ([On a Mac](#on-a-mac)), no packaged app yet. |
 
 Top known issues (all of them: [docs/playing.md](docs/playing.md#known-issues)):
 
 - Sound is not checked yet.
 - At 16:9 the menus' 2D panel stays at the 4:3 edges, and the ticker on its
   right is cut there; races widen.
-- There is no Mac app yet: on a Mac, build from source.
+- The Mac build comes from source: there is no packaged Mac app yet.
 
 ## Showcase
 
@@ -75,8 +134,8 @@ Top known issues (all of them: [docs/playing.md](docs/playing.md#known-issues)):
 
 F10 on the keyboard (Guide+A, or Back+L3 held on a pad) opens a menu over
 the game while it keeps running. Its pages: Render (scale, aspect,
-filtering), Shaders, Mods, Stats, Controls, Saves and Files. Most settings
-apply at once; Save keeps what you changed.
+filtering), Shaders, Audio (volume), Mods, Stats, Controls, Saves and
+Files. Most settings apply at once; Save keeps what you changed.
 
 ![The in-game menu's Render page over a race](docs/images/menu.png)
 
@@ -152,8 +211,9 @@ of them as a profile of your own.
 ## Build requirements and common gotchas
 
 - About 15 GB free for the build, plus room for the installer.
-- A Windows 10 or 11 PC, or a Steam Deck or Linux PC (in Desktop Mode on
-  the Deck); a Mac builds the Windows and Steam Deck bundles.
+- A Windows 10 or 11 PC, an Apple silicon Mac, or a Steam Deck or Linux
+  PC (in Desktop Mode on the Deck). A Mac builds its own game from source,
+  and the Windows and Steam Deck bundles.
 - An internet connection for the first build (the tools download once).
 - Your copy is the supported version (the box above).
 
@@ -168,10 +228,12 @@ The rest: [docs/playing.md](docs/playing.md#troubleshooting).
 
 ## Report a bug
 
-The repository is not public yet; once it is, its bug form asks for what
-we need (your game version, the build version, where you play, your
-settings and the logs). Never attach game files, a disc image, a save or a
-built bundle.
+[Open a bug report](https://github.com/apexJCL/quantum-redshift-recomp/issues/new?template=bug_report.yml):
+the form asks for what we need (your game version, the build version, where
+you play, your settings and the logs). Never attach game files, a disc
+image, a save or a built bundle. Problems with the wizard or the `./qrs`
+commands themselves go to
+[xboxrecomp-cli's issues](https://github.com/apexJCL/xboxrecomp-cli/issues).
 
 ## More documentation
 

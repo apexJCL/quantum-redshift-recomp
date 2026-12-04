@@ -11,7 +11,8 @@ slug = "qrs"
 path = "game_files/default.xbe"
 # The certificate's title ID: `package` refuses a dump with another one.
 title_id = 0x4D530015
-# Known dumps (sha256 of default.xbe); empty accepts any dump.
+# Known dumps (sha256 of default.xbe): the release this port is made
+# from; empty would accept any dump.
 sha256 = ["a007c5a4a9aacbb586f46c881dd89e5290edc28ec84bc34f53b024602676f879"]
 # The release this port is made from (qrs fingerprint --toml), restated by the README.
 region = 0x1  # NTSC-U
@@ -22,8 +23,8 @@ title = "Quantum Redshift"
 # The xboxrecomp-cli ./qrs runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `qrs pins refresh` prints the newest release.
-tag = "v0.24.0"
-commit = "61c54eb11033c3927b8aa22ba4db9942b547baad"
+tag = "v0.25.0"
+commit = "4bdc6ea5444d72f7ff8d6d871b8a8da0310ca619"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
@@ -31,8 +32,8 @@ url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 # release tag pins it too: tag = "..." (branch is then optional).
 url = "https://github.com/apexJCL/xboxrecomp.git"
 branch = "blinx2/portability"
-tag = "blinx2-v0.17.0"
-commit = "37c06e68865042d4874c0c79c3e7f06a05e312ed"
+tag = "blinx2-v0.17.2"
+commit = "05d167df4958b1e6558c1abf979fceaa66a23d19"
 
 [toolchain]
 # The llvm-mingw release the windows target cross-compiles with, on every host.
@@ -66,8 +67,9 @@ exe = "qrs_recomp"
 # offering it.
 targets = ["windows", "macos", "linux"]
 linux_dir = "build-linux"
-# No enhancements layer: the stock build is the plain one, with the APU's
-# DSP JIT (the toolkit's default where it has an archive for the target).
+# The enhancements layer (the menu, render scale, present shaders; stock
+# until a player changes them) and the APU's DSP JIT (the toolkit's default
+# where it has an archive for the target).
 stock_cmake = ["-DXBOXRECOMP_ENHANCE=ON", "-DXBOXRECOMP_APU_DSP=ON"]
 
 # How much memory one generated-code compile job takes sets how many run
@@ -82,15 +84,28 @@ stock_cmake = ["-DXBOXRECOMP_ENHANCE=ON", "-DXBOXRECOMP_APU_DSP=ON"]
 [data]
 game_files = "game_files"
 
-# Packaging (a private bundle with your own dump inside) is opt-in:
+# Packaging (a private bundle with your own dump inside): Windows, the
+# SteamOS bundle (the windows build under Proton) and the native Linux
+# build (with the Deck's present.vsync default, src/main.c). No Mac app
+# yet. The content is packaging/: config.default.toml, the
+# launch.env.default.* files and windows/README.part.
 [package]
 app = "QuantumRedshift"
 product = "qrs-recomp"
 targets = ["windows", "steamos", "linux"]
 content = "packaging"
 icon = "xbe"
-# with packaging/launch.env.default.windows and packaging/windows/README.part.
-# See docs/manifest.md, [package].
+
+# The bench (the CLI's docs/commands.md, `qrs bench`): the host facts
+# (BENCH_HOST, BENCH_DIR, ...) come from the environment or
+# scripts/bench.env, never from here. The toolkit's Proton ctests are not
+# run by the bench (`qrs bench tests` prints skipped and returns 0): the
+# Deck runs the native build, and the PC is the Windows host.
+[bench]
+remote_name = ""
+main_branch = "main"
+toolkit_branch = "posix-host/portability"
+toolkit_tests = false
 
 # The public repo (opt-in): `qrs public init`, then each round
 # `qrs public export` and the push it prints; the private notes, the
@@ -100,24 +115,59 @@ icon = "xbe"
 url = "git@github.com:apexJCL/quantum-redshift-recomp.git"
 author = "carlos <4037632+apexJCL@users.noreply.github.com>"
 
+# What the public repo says about itself to recomp.fyi: `public export`
+# writes its .recomp.json from these keys (the CLI's docs/manifest.md,
+# [public.recomp]). Only what the repo vouches for: no unchecked IDs.
+[public.recomp]
+status = "in-progress"
+# In the spec's spellings. The Steam Deck counts as Linux, so it is not
+# listed on its own; [package] targets (what gets packaged) stays apart.
+targets = ["Windows", "macOS", "Linux"]
+
 # The player's build wizard (needs [package]): `qrs wizard build` makes
 # its Windows, macOS and Linux downloads for a release tag, and
 # .github/workflows/release-wizard.yml attaches them to the release. See
 # the CLI's docs/wizard.md.
-# [wizard]
-# repo = "https://github.com/apexJCL/quantum-redshift-recomp.git"   # [public] url, https form
-# icon = "packaging/wizard-icon.png"
-# [[wizard.option]]
-# key = "scale"
-# label = "Render scale"
-# kind = "range"
-# min = 1
-# max = 4
-# default = 1
-# config = "render.scale"
-# [[wizard.option]]
-# key = "fullscreen"
-# label = "Fullscreen"
-# kind = "bool"
-# default = false
-# config = "present.fullscreen"
+[wizard]
+repo = "https://github.com/apexJCL/quantum-redshift-recomp.git"
+# The bundles [package] makes that the wizard offers (it offers windows,
+# steamos and macos only: the CLI's wizard/internal/gamecfg). There is no
+# Mac app yet ([package] has no macos), so a Mac's wizard builds these two
+# for another computer. The native Linux build (and with it the Deck's
+# present.vsync default, src/main.c) stays a by-hand `qrs package linux`.
+targets = ["windows", "steamos"]
+# No icon: the CLI's generic gamepad glyph. The game's art and its
+# publisher's marks are not mine to publish; the bundle's own icon comes
+# from the player's XBE ([package] icon).
+
+# The wizard's open-source credits (xboxrecomp-cli docs/wizard.md,
+# Credits): this repo is mine, listed first, before the CLI's repos.
+[[wizard.credit]]
+name = "quantum-redshift-recomp"
+role = "this recompilation of Quantum Redshift for PC and Steam Deck"
+license = "MIT"
+url = "https://github.com/apexJCL/quantum-redshift-recomp"
+own = true
+
+# Only the basic tweaks: everything else (filter, anisotropic filtering,
+# pacing, the menu, the mods) is in config.default.toml and the in-game
+# menu. Never present.vsync: the Deck's default is a code default, and a
+# value from the wizard would override it.
+[[wizard.option]]
+key = "scale"
+label = "Render scale"
+hint = "Draws the game sharper on a big screen; needs a faster graphics card."
+kind = "range"
+# The toolkit's render.scale stops at 4 (SCALE_MAX in src/enhance/enhance.c).
+min = 1
+max = 4
+default = 1
+config = "render.scale"
+labels = { "1" = "as on the Xbox", "2" = "twice as sharp", "3" = "three times", "4" = "four times, the sharpest" }
+
+[[wizard.option]]
+key = "fullscreen"
+label = "Start fullscreen"
+kind = "bool"
+default = false
+config = "present.fullscreen"

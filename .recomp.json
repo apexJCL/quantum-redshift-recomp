@@ -1,0 +1,14 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Quantum Redshift",
+  "system": "Xbox",
+  "type": "recomp",
+  "project": "quantum-redshift-recomp",
+  "status": "in-progress",
+  "targets": [
+    "Windows",
+    "macOS",
+    "Linux"
+  ],
+  "toolchain": "xboxrecomp"
+}

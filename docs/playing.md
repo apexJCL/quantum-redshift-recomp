@@ -20,7 +20,7 @@ developers' side is in [developers.md](developers.md).
 |---|---|---|---|---|
 | Steam Deck, Linux (Proton) | `steamos` (the Windows build, run under Proton through `umu-run`) | Direct3D 11 (DXVK) | XAudio2 (FAudio) | Not checked yet. |
 | Steam Deck, or an x86-64 Linux with glibc 2.31+ and Vulkan (testing) | `linux` (the native build, no Proton) | Direct3D 11 over Vulkan (DXVK-native) | SDL3 | Testing; boots to the title and the attract movie, but presents about twice as often as the Proton build (being checked); not in the wizard yet. Shader presets work as on Windows, except that in Steam's Game Mode they draw at the game's 640x480 and gamescope scales the result, so CRT presets show moiré there; `RECOMP_PRESENT_SURFACE=window` in `config/launch.env` draws them at the window's size instead. The keyboard is off by default, as on Windows; `RECOMP_KEYBOARD=1` in `config/launch.env` turns it on. |
-| Mac (Apple silicon) | none yet: build from source (`build/qrs_recomp`) | Metal | SDL3 (CoreAudio) | Races at 60 frames a second, built from source; no Mac app yet. |
+| Mac (Apple silicon) | none yet: build from source (`build/qrs_recomp`; first `xcode-select --install` and `brew install sdl3 openssl libepoxy pkgconf`, the README's [On a Mac](../README.md#on-a-mac)) | Metal | SDL3 (CoreAudio) | Races at 60 frames a second; built from source, no packaged app yet. |
 | Windows 10 or 11 | `windows` (a setup program) | Direct3D 11 | XAudio2 | Reaches a race. |
 
 The game draws at 640x480 and 4:3, as on the Xbox; a wide window or screen
@@ -28,6 +28,30 @@ is pillarboxed, never stretched. The render scale draws it sharper, and a
 wide aspect ratio shows more at the sides (see [Options](#options)).
 
 ## Build the game
+
+**The short route: the build wizard.** Each
+[release](https://github.com/apexJCL/quantum-redshift-recomp/releases) has
+a small program for Windows, macOS and Linux (Steam Deck included):
+download yours, point it at your disc image, pick the options, and it
+builds the game for you. It makes the Windows and the Steam Deck (Proton)
+bundles: on Windows and on a Deck it installs the one for that computer,
+and on a Mac it builds them for another computer, since there is no Mac
+app yet. The native Linux bundle is not in it yet either. It runs the
+same commands as below, and offers a small update build for a device
+that already has one. The wizard is not signed, so the first start takes
+a few more steps
+([the CLI's guide](https://github.com/apexJCL/xboxrecomp-cli/blob/main/docs/wizard.md#opening-the-wizard)):
+
+- **Windows:** unzip and run `qrs-wizard.exe`. SmartScreen warns: click
+  *More info*, then *Run anyway*.
+- **macOS:** unzip, then move `qrs-wizard.app` out of Downloads (into
+  your home folder, say) before opening it; opened in place, macOS runs it
+  from a temporary location. The first time, macOS refuses to open it:
+  close the message, open *System Settings > Privacy & Security*, click
+  *Open Anyway* near the bottom and confirm.
+- **Linux and Steam Deck:** on the Deck, use Desktop Mode. Extract the
+  archive into a folder of its own, open a terminal there (Dolphin:
+  right-click > *Open Terminal Here*) and run `./qrs-wizard`.
 
 **By hand.** Get this project, then go into its folder (in Terminal on macOS
 and Linux, or in PowerShell on Windows):
@@ -99,7 +123,8 @@ controller settings > Back Grip Buttons > R4 > Keyboard > F10).
 - Sound is not checked yet.
 - At 16:9 the menus' 2D panel stays at the 4:3 edges, and the ticker on its
   right is cut there; races widen.
-- There is no Mac app yet: on a Mac, build from source.
+- The Mac build comes from source: there is no packaged Mac app yet
+  (the README's [On a Mac](../README.md#on-a-mac)).
 
 ## Troubleshooting
 

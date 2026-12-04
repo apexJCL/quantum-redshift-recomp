@@ -27,6 +27,17 @@ aniso = 0                 # anisotropic filtering on mipmapped textures: 0 (stoc
 snap_2d = false           # true: above scale 1, 2D batches sample their textures
                           # on the guest grid, as at 1x (no seams between
                           # tiles, blockier 2D art)
+ao = false                # true: ambient occlusion on the 3D scene before the
+                          # HUD, from the depth buffer (Metal and Direct3D 11;
+                          # the software renderer ignores it). Also on the
+                          # menu's Render page
+ao_strength = 1.5         # with ao: how dark full occlusion gets, 0.0 to 2.0;
+                          # out of range is clamped with a line
+ao_radius = 20.0          # with ao: the occlusion's reach in 480-line guest
+                          # pixels, 2 to 32; out of range is clamped with a line
+ao_suited = true          # false where AO does not suit the game's art
+                          # (cel-shaded): the menu says so and recommends off;
+                          # the option still works
 
 [display]
 aspect = "4:3"            # "4:3" (stock) or wider, "16:9", "16:10", "21:9": Hor+
@@ -57,6 +68,14 @@ surface = "auto"          # "auto": the frame-sized surface goes to gamescope fo
                           # it to scale when the SteamOS launcher says it runs
                           # there (Steam's FSR needs scale = 1 on a Deck);
                           # "window" (the old behaviour) or "internal"
+# vsync = "stock"         # "on": each frame waits for the display (no tearing,
+                          # up to a frame more latency); "off": it does not;
+                          # "stock" keeps the renderer's own (Direct3D 11 off,
+                          # the others on). Also on the menu's Render page.
+                          # Left commented on purpose: the native Linux build
+                          # on a Steam Deck defaults to "on" in code (src/main.c,
+                          # the panel's rate), and a row here would beat that
+                          # default. Uncomment it to choose for every host
 # shader = "none"         # a slang preset in place of the final present (Metal
                           # and Direct3D 11): "crt-lottes", "crt-lottes-fast",
                           # "crt-hyllian", "fsr" (an upscaler) or a .slangp
@@ -70,6 +89,17 @@ surface = "auto"          # "auto": the frame-sized surface goes to gamescope fo
 shader_lines = "auto"     # what a shader gets: "guest" (the guest's line count),
                           # "host" (the frame at render.scale) or "auto" (by the
                           # preset's name, or a profile's own lines)
+
+[audio]
+volume = 100              # the master volume over everything the game mixes,
+                          # 0 to 100 (the square of it as a gain, so the
+                          # steps sound even); 100 is stock and touches no
+                          # sample. Also on the menu's Audio page
+
+[overlay]
+ui_scale = 1.0            # the menu's and the overlays' size over the automatic
+                          # scale, 0.75 to 2 in quarter steps: larger for a TV
+                          # across the room. Also on the menu
 
 [menu]
 enabled = true            # the in-game menu over the game: F10, Guide+A or
