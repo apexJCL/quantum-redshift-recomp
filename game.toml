@@ -23,8 +23,8 @@ title = "Quantum Redshift"
 # The xboxrecomp-cli ./qrs runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `qrs pins refresh` prints the newest release.
-tag = "v0.25.0"
-commit = "4bdc6ea5444d72f7ff8d6d871b8a8da0310ca619"
+tag = "v0.28.0"
+commit = "08c99a3aa36ff86ca15f297b58ca379abe01bde2"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
@@ -32,8 +32,8 @@ url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 # release tag pins it too: tag = "..." (branch is then optional).
 url = "https://github.com/apexJCL/xboxrecomp.git"
 branch = "blinx2/portability"
-tag = "blinx2-v0.17.2"
-commit = "05d167df4958b1e6558c1abf979fceaa66a23d19"
+tag = "blinx2-v0.17.5"
+commit = "f3ed095e43101f2f453abc004551174ecd2b7bd7"
 
 [toolchain]
 # The llvm-mingw release the windows target cross-compiles with, on every host.
@@ -124,6 +124,27 @@ status = "in-progress"
 # listed on its own; [package] targets (what gets packaged) stays apart.
 targets = ["Windows", "macOS", "Linux"]
 
+# The DecompBuddy listing (.decompbuddy.json at the public repo's root,
+# written by every export): the README's pitch and its hero shot.
+[public.decompbuddy]
+description = """\
+Quantum Redshift, the Xbox futuristic racer, as a native program for \
+Windows, and for a Mac built from source, made from your own disc by \
+static recompilation; the Steam Deck and Linux are in testing. Early days, but \
+it races. On top: water that reflects, rain on the lens and lens flares \
+that no longer flash, no z-fighting flicker, 60 frames a second on a \
+Mac, widescreen that shows more track, up to 4x render scale, \
+anisotropic filtering, CRT and FSR shaders, and an in-game menu."""
+art = "docs/images/hero.png"
+# The wizard builds for Windows and the Steam Deck only; the default
+# notes would promise a Mac player a build the wizard does not make.
+install_notes = """\
+Download the Quantum Redshift build wizard from the releases page and \
+run it. It builds the game for Windows or a Steam Deck from your own \
+disc: an Xbox disc image (.iso) or its extracted folder. On a Mac the \
+game runs natively but is built from source for now: the README has the \
+steps. No game files are included or downloaded: you need your own copy."""
+
 # The player's build wizard (needs [package]): `qrs wizard build` makes
 # its Windows, macOS and Linux downloads for a release tag, and
 # .github/workflows/release-wizard.yml attaches them to the release. See
@@ -139,6 +160,17 @@ targets = ["windows", "steamos"]
 # No icon: the CLI's generic gamepad glyph. The game's art and its
 # publisher's marks are not mine to publish; the bundle's own icon comes
 # from the player's XBE ([package] icon).
+
+# The RecompLauncher setup screen (recomplauncher.json in each wizard
+# archive). The dumps are Redump's, read from each disc's page on
+# 2026-12-04; a copy that matches none still builds.
+[wizard.launcher]
+
+# https://redump.org/disc/42208/
+[[wizard.launcher.dumps]]
+name = "Quantum Redshift (USA)"
+size = 7825162240
+crc32 = "b9fb3ce0"
 
 # The wizard's open-source credits (xboxrecomp-cli docs/wizard.md,
 # Credits): this repo is mine, listed first, before the CLI's repos.

@@ -1,5 +1,6 @@
 {
   "title": "Quantum Redshift",
-  "description": "A native port of Quantum Redshift (original Xbox) for Windows and the Steam Deck, made by static recompilation.",
-  "install_notes": "Download the Quantum Redshift build wizard for your system from the releases page and run it. It builds the game on your computer from your own Quantum Redshift disc: an Xbox disc image (.iso) or its extracted folder. No game files are included or downloaded: you need your own copy."
+  "description": "Quantum Redshift, the Xbox futuristic racer, as a native program for Windows, and for a Mac built from source, made from your own disc by static recompilation; the Steam Deck and Linux are in testing. Early days, but it races. On top: water that reflects, rain on the lens and lens flares that no longer flash, no z-fighting flicker, 60 frames a second on a Mac, widescreen that shows more track, up to 4x render scale, anisotropic filtering, CRT and FSR shaders, and an in-game menu.",
+  "art": "docs/images/hero.png",
+  "install_notes": "Download the Quantum Redshift build wizard from the releases page and run it. It builds the game for Windows or a Steam Deck from your own disc: an Xbox disc image (.iso) or its extracted folder. On a Mac the game runs natively but is built from source for now: the README has the steps. No game files are included or downloaded: you need your own copy."
 }
